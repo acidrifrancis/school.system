@@ -15,14 +15,15 @@ if(!schemas.cashbook){
 }
 if(!schemas.financeReports)schemas.financeReports={title:'Financial Reports',desc:'Review collections, outstanding fees, expenses, budgets and cash position.',singular:'Financial report',fields:[],cols:[]};
 ['cashbook'].forEach(k=>{if(!data[k]){try{data[k]=JSON.parse(localStorage.getItem('pinnacore_'+k))||[]}catch(e){data[k]=[]}}});
+['finance','invoices','expenses','budgets','feeStructures','cashbook'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=[]});
 if(!modules.some(m=>m.id==='cashbook'))modules.push({id:'cashbook',name:'Cash at Hand',icon:'▣',group:'FINANCE'});
 if(!modules.some(m=>m.id==='financeReports'))modules.push({id:'financeReports',name:'Financial Reports',icon:'▤',group:'FINANCE'});
 function esc(v){return escapeHtml(v==null?'':String(v))}
 function money(v){return 'UGX '+fmt(Math.round(Number(v)||0))}
-function sum(rows,field){return (rows||[]).reduce((n,r)=>n+(Number(r[field])||0),0)}
-function totalPaid(){return sum(data.finance.filter(r=>r.status==='Paid'||r.status==='Partial'),'amount')+sum(data.invoices,'paid')}
-function totalExpenses(){return sum(data.expenses.filter(r=>r.status==='Paid'||r.status==='Approved'),'amount')}
-function cashBalance(){const rows=data.cashbook||[];const opening=sum(rows.filter(r=>r.type==='Opening balance'),'amount');const received=sum(rows.filter(r=>r.type==='Cash received'),'amount');const paid=sum(rows.filter(r=>r.type==='Cash paid out'),'amount');return opening+received-paid}
+function sum(rows,field){return (Array.isArray(rows)?rows:[]).reduce((n,r)=>n+(Number(r&&r[field])||0),0)}
+function totalPaid(){return sum((data.finance||[]).filter(r=>r.status==='Paid'||r.status==='Partial'),'amount')+sum(data.invoices,'paid')}
+function totalExpenses(){return sum((data.expenses||[]).filter(r=>r.status==='Paid'||r.status==='Approved'),'amount')}
+function cashBalance(){const rows=Array.isArray(data.cashbook)?data.cashbook:[];const opening=sum(rows.filter(r=>r.type==='Opening balance'),'amount');const received=sum(rows.filter(r=>r.type==='Cash received'),'amount');const paid=sum(rows.filter(r=>r.type==='Cash paid out'),'amount');return opening+received-paid}
 function subnav(){return '<div class="finance-subnav">'+financeTabs.map(t=>'<button class="finance-tab '+((t.id===current&&(!t.collection||current==='finance')||t.collection&&current==='finance'&&financeMode==='collections')?'active':'')+'" onclick="openFinanceTab(\''+(t.collection?'collections':t.id)+'\')"><span>'+t.icon+'</span>'+t.label+'</button>').join('')+'</div>'}
 window.openFinanceTab=function(tab){if(tab==='overview')tab='finance';if(tab==='collections'){current='finance';financeMode='collections'}else{current=tab;financeMode=''}navRender();render()};
 window.financeMode='';
@@ -31,7 +32,7 @@ function card(label,value,hint,icon,cls){return '<article class="stat '+(cls||'s
 function panel(title,body){return '<section class="panel finance-panel"><div class="panelhead"><div><h3>'+esc(title)+'</h3></div></div>'+body+'</section>'}
 function quick(label,desc,tab,icon){return '<button class="finance-quick" onclick="openFinanceTab(\''+tab+'\')"><span>'+icon+'</span><b>'+esc(label)+'</b><small>'+esc(desc)+'</small><em>Open →</em></button>'}
 function overview(){
- const collected=sum(data.finance.filter(x=>x.status==='Paid'||x.status==='Partial'),'amount')+sum(data.invoices,'paid');
+ const collected=sum((data.finance||[]).filter(x=>x.status==='Paid'||x.status==='Partial'),'amount')+sum(data.invoices,'paid');
  const outstanding=sum(data.invoices,'balance');
  const expenses=totalExpenses(),budget=sum(data.budgets,'allocated'),spent=sum(data.budgets,'spent');
  const balance=cashBalance();
@@ -47,7 +48,7 @@ function overview(){
 }
 window.renderFinanceOverview=overview;
 function collections(){
- const invoices=data.invoices||[],paid=sum(invoices,'paid'),due=sum(invoices,'balance'),receipts=data.finance||[];
+ const invoices=Array.isArray(data.invoices)?data.invoices:[],paid=sum(invoices,'paid'),due=sum(invoices,'balance'),receipts=Array.isArray(data.finance)?data.finance:[];
  return pageHead('Fee Collections','Record student payments, issue receipt references and update student account balances.','<button class="btn" onclick="exportCSV(\'finance\')">↓ Export collections</button><button class="btn primary" onclick="openModal()">＋ Record payment</button>')+
  '<div class="grid stats">'+card('Payments recorded',receipts.length,'Collection transactions','＄','statblue')+card('Total paid',money(paid+sum(receipts.filter(x=>x.status==='Paid'||x.status==='Partial'),'amount')),'Invoice and receipt records','✓','statgreen')+card('Invoice balances',money(due),'Outstanding from invoices','▤','statorange')+'</div>'+
  '<div class="notice">When a payment includes an invoice number, the invoice paid amount and balance are updated automatically. Use the invoice register to create student charges first.</div>'+
@@ -59,8 +60,8 @@ window.financeTable=function(key){
  return '<div class="tablewrap"><table><thead><tr>'+sc.cols.map(c=>'<th>'+esc(c[1])+'</th>').join('')+'<th>Actions</th></tr></thead><tbody>'+(rows.length?rows.map(r=>'<tr>'+sc.cols.map(c=>'<td>'+(['amount','total','paid','balance','allocated','spent'].includes(c[0])?money(r[c[0]]):c[0]==='status'?pill(r[c[0]]):esc(r[c[0]]||'—'))+'</td>').join('')+'<td><button class="iconbtn" onclick="editRecord(\''+key+'\','+r.id+')">Edit</button> <button class="iconbtn" onclick="deleteRecord(\''+key+'\','+r.id+')">Delete</button></td></tr>').join(''):'<tr><td colspan="'+(sc.cols.length+1)+'"><div class="empty">No records yet.</div></td></tr>')+'</tbody></table></div>';
 };
 function reports(){
- const collected=sum(data.finance.filter(x=>x.status==='Paid'||x.status==='Partial'),'amount')+sum(data.invoices,'paid'),invoiced=sum(data.invoices,'total'),outstanding=sum(data.invoices,'balance'),expenses=totalExpenses(),budget=sum(data.budgets,'allocated'),spent=sum(data.budgets,'spent'),cash=cashBalance();
- const byMethod={};data.finance.forEach(r=>{const k=r.method||'Other';byMethod[k]=(byMethod[k]||0)+Number(r.amount||0)});
+ const financeRows=Array.isArray(data.finance)?data.finance:[],invoiceRows=Array.isArray(data.invoices)?data.invoices:[],budgetRows=Array.isArray(data.budgets)?data.budgets:[];const collected=sum(financeRows.filter(x=>x.status==='Paid'||x.status==='Partial'),'amount')+sum(invoiceRows,'paid'),invoiced=sum(invoiceRows,'total'),outstanding=sum(invoiceRows,'balance'),expenses=totalExpenses(),budget=sum(budgetRows,'allocated'),spent=sum(budgetRows,'spent'),cash=cashBalance();
+ const byMethod={};financeRows.forEach(r=>{const k=r.method||'Other';byMethod[k]=(byMethod[k]||0)+Number(r.amount||0)});
  const rows=[['Total invoiced',money(invoiced)],['Total collected',money(collected)],['Outstanding fees',money(outstanding)],['Approved / paid expenses',money(expenses)],['Budget allocated',money(budget)],['Budget spent',money(spent)],['Cash at hand',money(cash)]];
  return pageHead('Financial Reports','A consolidated view of school income, outstanding balances, expenditure and cash.','<button class="btn primary" onclick="printFinanceReport()">Print report</button> <button class="btn" onclick="exportFinanceReport()">↓ Export CSV</button>')+
  '<div class="grid stats">'+card('Income collected',money(collected),'Fee collection and invoices','＄','statgreen')+card('Outstanding fees',money(outstanding),'Student balances','▤','statorange')+card('Expenditure',money(expenses),'Approved and paid expenses','↘','statpurple')+card('Cash position',money(cash),'Cashbook balance','▣','statblue')+'</div>'+
@@ -70,7 +71,7 @@ function reports(){
 window.exportFinanceReport=function(){const rows=[['Measure','Amount (UGX)'],['Collections',sum(data.finance,'amount')+sum(data.invoices,'paid')],['Outstanding fees',sum(data.invoices,'balance')],['Expenses',totalExpenses()],['Budget allocated',sum(data.budgets,'allocated')],['Budget spent',sum(data.budgets,'spent')],['Cash at hand',cashBalance()]];download(rows.map(r=>r.join(',')).join('\r\n'),'pinnacore-financial-summary.csv','text/csv')};
 window.printFinanceReport=function(){const w=window.open('','_blank');if(!w){showToast('Allow pop-ups to print the report');return}w.document.write('<html><head><title>PINNACORE Financial Report</title><style>body{font:14px Arial;padding:32px;color:#18283e}h1{color:#15345b}table{border-collapse:collapse;width:100%;margin-top:20px}td,th{border:1px solid #ccd5df;padding:10px;text-align:left}</style></head><body><h1>PINNACORE · Financial Report</h1><p>Generated '+new Date().toLocaleString()+'</p><table><tr><th>Measure</th><th>Amount</th></tr>'+[['Total invoiced',sum(data.invoices,'total')],['Total collected',sum(data.finance,'amount')+sum(data.invoices,'paid')],['Outstanding fees',sum(data.invoices,'balance')],['Expenses',totalExpenses()],['Budget allocated',sum(data.budgets,'allocated')],['Budget spent',sum(data.budgets,'spent')],['Cash at hand',cashBalance()]].map(r=>'<tr><td>'+r[0]+'</td><td>UGX '+fmt(r[1])+'</td></tr>').join('')+'</table></body></html>');w.document.close();w.print()};
 function cashbook(){
- const rows=data.cashbook||[],inflow=sum(rows.filter(x=>x.type==='Cash received'),'amount'),outflow=sum(rows.filter(x=>x.type==='Cash paid out'),'amount'),opening=sum(rows.filter(x=>x.type==='Opening balance'),'amount');
+ const rows=Array.isArray(data.cashbook)?data.cashbook:[],inflow=sum(rows.filter(x=>x.type==='Cash received'),'amount'),outflow=sum(rows.filter(x=>x.type==='Cash paid out'),'amount'),opening=sum(rows.filter(x=>x.type==='Opening balance'),'amount');
  return pageHead('Cash at Hand','Cashbook for monitoring opening cash, money received, payments and closing balance.','<button class="btn" onclick="exportCSV(\'cashbook\')">↓ Export cashbook</button><button class="btn primary" onclick="openModal()">＋ Add cash entry</button>')+
  '<div class="grid stats">'+card('Cash at hand',money(opening+inflow-outflow),'Opening + receipts − payments','▣','statblue')+card('Cash received',money(inflow),'Cashbook inflows','↗','statgreen')+card('Cash paid out',money(outflow),'Cashbook outflows','↘','statorange')+card('Opening balance',money(opening),'Opening cash entries','＄','statpurple')+'</div>'+
  '<div class="notice">Record cash transactions here. This is a demonstration cashbook and does not reconcile directly with a bank or mobile-money provider.</div>'+
