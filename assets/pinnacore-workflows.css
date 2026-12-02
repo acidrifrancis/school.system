@@ -1,0 +1,5 @@
+
+/* Complete workflow pack */
+.nav{padding-bottom:12px}.navlabel{margin-top:5px}.quick{min-height:96px}.quick:hover{box-shadow:0 8px 22px #0b37651a}.tablepanel{margin-bottom:16px}.tablewrap table{min-width:680px}.pagehead .actions{justify-content:flex-end}.notice{line-height:1.55}.formgroup textarea{resize:vertical}.pill{white-space:nowrap}.dashboardcharts{margin-bottom:18px}
+@media(max-width:1050px){.quickgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.quickgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.tablewrap{max-width:100%}.pagehead .actions{justify-content:flex-start}}
