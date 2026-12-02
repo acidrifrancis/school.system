@@ -92,16 +92,19 @@ window.renderTable=function(key){
 };
 const form=document.getElementById('recordForm');
 form.addEventListener('submit',function(){
- const key=current;
+ const key=current, submitted=Object.fromEntries(new FormData(form).entries());
  if(key==='finance'){
   setTimeout(()=>{
-   const r=data.finance&&data.finance[0];if(!r)return;
-   if(r.invoiceNo){const inv=(data.invoices||[]).find(x=>String(x.invoiceNo)===String(r.invoiceNo));if(inv){inv.paid=Number(inv.paid||0)+Number(r.amount||0);inv.balance=Math.max(0,Number(inv.total||0)-Number(inv.paid||0));inv.status=inv.balance===0?'Paid':'Partial';saveData('invoices')}}
-   const cash=data.cashbook||[];if(r.method==='Cash'&&!cash.some(x=>x.reference===r.receipt)){cash.unshift({id:Date.now()+1,date:r.date,reference:r.receipt||'Receipt',type:'Cash received',category:'School fees',description:'Fee payment — '+(r.student||''),amount:Number(r.amount||0),paymentMethod:'Cash',authorisedBy:r.receivedBy||''});data.cashbook=cash;saveData('cashbook')}
+   const receipt=String(submitted.receipt||'').trim();
+   const r=(data.finance||[]).find(x=>String(x.receipt||'')===receipt);
+   if(!r||r.invoicePosted)return;
+   if(r.invoiceNo){const inv=(data.invoices||[]).find(x=>String(x.invoiceNo)===String(r.invoiceNo));if(inv){inv.paid=Number(inv.paid||0)+Number(r.amount||0);inv.balance=Math.max(0,Number(inv.total||0)-Number(inv.paid||0));inv.status=inv.balance===0?'Paid':(inv.paid>0?'Partial':'Unpaid');saveData('invoices')}}
+   if(r.method==='Cash'&&!data.cashbook.some(x=>String(x.reference)===receipt)){data.cashbook.unshift({id:Date.now()+1,date:r.date,reference:receipt||'Receipt',type:'Cash received',category:'School fees',description:'Fee payment — '+(r.student||''),amount:Number(r.amount||0),paymentMethod:'Cash',authorisedBy:r.receivedBy||''});saveData('cashbook')}
+   r.invoicePosted=true;saveData('finance');
   },0);
  }
  if(key==='expenses'){
-  setTimeout(()=>{const r=data.expenses&&data.expenses[0];if(r&&r.status==='Paid'&&r.paymentMethod==='Cash'&&!data.cashbook.some(x=>x.reference===r.reference)){data.cashbook.unshift({id:Date.now()+2,date:r.date,reference:r.reference||'Expense',type:'Cash paid out',category:r.category||'Other',description:r.description||'Expense',amount:Number(r.amount||0),paymentMethod:'Cash',authorisedBy:r.approvedBy||''});saveData('cashbook')}},0);
+  setTimeout(()=>{const ref=String(submitted.reference||'').trim(),r=(data.expenses||[]).find(x=>String(x.reference||'')===ref);if(r&&r.status==='Paid'&&r.paymentMethod==='Cash'&&!data.cashbook.some(x=>String(x.reference)===ref)){data.cashbook.unshift({id:Date.now()+2,date:r.date,reference:ref||'Expense',type:'Cash paid out',category:r.category||'Other',description:r.description||'Expense',amount:Number(r.amount||0),paymentMethod:'Cash',authorisedBy:r.approvedBy||''});saveData('cashbook')}},0);
  }
 });
 const oldGo=window.go;
