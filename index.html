@@ -16,12 +16,45 @@
 <aside class="sidebar" id="sidebar">
  <div class="brand"><div class="brandmark">P</div><div>PINNACORE<small>SCHOOL MANAGEMENT</small></div></div>
  <div class="navlabel">WORKSPACE</div>
- <nav class="nav" id="nav"></nav>
+ <nav class="nav" id="nav">
+<button class="active" onclick="go('dashboard')">▦ Dashboard</button>
+<div class="navlabel">ACADEMIC</div>
+<button onclick="go('students')">♙ Students</button><button onclick="go('attendance')">◷ Attendance</button><button onclick="go('academics')">▤ Academics &amp; Marks</button><button onclick="go('timetable')">▦ Timetable</button>
+<div class="navlabel">PEOPLE</div><button onclick="go('staff')">♟ Staff Management</button>
+<div class="navlabel">FINANCE</div><button onclick="go('finance')">＄ Fees &amp; Finance</button>
+<div class="navlabel">RESOURCES</div><button onclick="go('library')">▣ Library</button><button onclick="go('inventory')">▧ Inventory</button><button onclick="go('communications')">✉ Communication</button>
+<div class="navlabel">INSIGHTS</div><button onclick="go('reports')">▥ Reports</button>
+<div class="navlabel">ADMINISTRATION</div><button onclick="go('users')">⚙ Users &amp; Roles</button><button onclick="go('settings')">⚙ School Settings</button>
+</nav>
  <div class="sidebottom">PINNACORE School Suite<br><span>Demo environment · Mock data only</span><br>Version 1.0 Preview</div>
 </aside>
 <main class="main" id="main">
  <header class="topbar"><div class="topleft"><button class="toggle" id="toggle" aria-label="Toggle sidebar">☰</button><div class="crumb"><span class="mobiletitle">PINNACORE / </span><b id="crumb">Dashboard</b></div></div><div class="topright"><input class="searchtop" id="globalSearch" placeholder="Search this module..."><button class="bell" title="Notifications" onclick="showToast('You are all caught up')">♧</button><div class="avatar">PA</div><span class="username" style="font-size:12px;font-weight:700">School Admin</span></div></header>
- <section class="content" id="content"></section>
+ <section class="content" id="content">
+<div class="welcome"><div><h1>PINNACORE School Management</h1><p>School operations dashboard · Sample data preview</p></div></div>
+<div class="notice">DEMO MODE · These are sample records only. This version runs from GitHub Pages and browser storage; no real backend is connected.</div>
+<div class="grid stats">
+<article class="stat"><div><div class="label">Total students</div><div class="value">6</div><div class="hint">Sample enrolment</div></div><div class="staticon">♙</div></article>
+<article class="stat"><div><div class="label">Staff members</div><div class="value">4</div><div class="hint">Sample records</div></div><div class="staticon">♟</div></article>
+<article class="stat"><div><div class="label">Attendance entries</div><div class="value">5</div><div class="hint">Daily sample register</div></div><div class="staticon">◷</div></article>
+<article class="stat"><div><div class="label">Finance transactions</div><div class="value">4</div><div class="hint">Sample entries</div></div><div class="staticon">＄</div></article>
+</div>
+<div class="panel"><div class="panelhead"><h3>Open a school module</h3><span class="pill blue">13 modules</span></div><div class="grid quickgrid">
+<button class="quick" onclick="go('students')"><div class="qicon">♙</div><b>Students</b><small>Register and manage learners</small></button>
+<button class="quick" onclick="go('attendance')"><div class="qicon">◷</div><b>Attendance</b><small>Daily attendance register</small></button>
+<button class="quick" onclick="go('academics')"><div class="qicon">▤</div><b>Academics &amp; Marks</b><small>Assessments and grades</small></button>
+<button class="quick" onclick="go('timetable')"><div class="qicon">▦</div><b>Timetable</b><small>Lessons and periods</small></button>
+<button class="quick" onclick="go('staff')"><div class="qicon">♟</div><b>Staff</b><small>Staff directory</small></button>
+<button class="quick" onclick="go('finance')"><div class="qicon">＄</div><b>Fees &amp; Finance</b><small>Payments and balances</small></button>
+<button class="quick" onclick="go('library')"><div class="qicon">▣</div><b>Library</b><small>Books and borrowing</small></button>
+<button class="quick" onclick="go('inventory')"><div class="qicon">▧</div><b>Inventory</b><small>Assets and supplies</small></button>
+<button class="quick" onclick="go('communications')"><div class="qicon">✉</div><b>Communication</b><small>Notices and announcements</small></button>
+<button class="quick" onclick="go('reports')"><div class="qicon">▥</div><b>Reports</b><small>School summaries</small></button>
+<button class="quick" onclick="go('users')"><div class="qicon">⚙</div><b>Users &amp; Roles</b><small>Demo role assignments</small></button>
+<button class="quick" onclick="go('settings')"><div class="qicon">⚙</div><b>School Settings</b><small>School profile and preferences</small></button>
+</div></div>
+<noscript><div class="notice">JavaScript is disabled. The module links above are still visible, but interactive records require JavaScript.</div></noscript>
+</section>
 </main>
 </div>
 <div class="modalback" id="modalback"><div class="modal"><div class="modalhead"><h3 id="modalTitle">Add record</h3><button class="iconbtn" onclick="closeModal()">✕</button></div><form id="recordForm"><div class="modalbody"><div class="formgrid" id="formFields"></div></div><div class="modalfoot"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" type="submit">Save record</button></div></form></div></div>
@@ -170,6 +203,6 @@ function importCSV(event,key){const file=event.target.files[0];if(!file)return;c
 function resetDemo(){if(!confirm('Restore original demo data? Your browser-only edits will be lost.'))return;Object.keys(seed).forEach(k=>{data[k]=JSON.parse(JSON.stringify(seed[k]));saveData(k)});showToast('Demo data restored');render()}
 document.getElementById('toggle').onclick=()=>document.getElementById('sidebar').classList.toggle('open');
 document.getElementById('globalSearch').addEventListener('input',e=>{searchTerm=e.target.value;if(current!=='dashboard'&&schemas[current]&&schemas[current].fields.length)renderTable(current)});
-loadData();navRender();render();
+try{loadData();navRender();render()}catch(error){console.error('PINNACORE startup error:',error);document.getElementById('content').innerHTML='<div class="notice">PINNACORE could not finish loading its interactive features. Please reload the page. Error: '+String(error.message||error).replace(/[<>]/g,'')+'</div>'}
 </script>
 </body></html>
