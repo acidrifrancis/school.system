@@ -41,6 +41,7 @@ const schemas={
  parents:['Parent Portal','Parent and guardian account links',[['name','Parent / Guardian','text'],['phone','Phone','tel'],['email','Email','email'],['student','Linked Student','student'],['relationship','Relationship','text'],['status','Portal Status','select','Invited|Active|Disabled']]],
  studentPortal:['Student Portal','Student portal access records',[['student','Student','student'],['username','Username','text'],['status','Portal Status','select','Invited|Active|Disabled']]]
 };
+schemas.timetable=['Class Timetable','Weekly lesson schedules and teacher / room allocation',[['className','Class','class'],['day','Day','select','Monday|Tuesday|Wednesday|Thursday|Friday|Saturday'],['time','Period','select','08:00–09:00|09:10–10:10|10:20–11:20|11:30–12:30|12:40–01:40|01:50–02:50'],['subject','Subject','text'],['teacher','Teacher','text'],['room','Room','text']]];
 let data={},page='dashboard',tab='Fee Structure',academicTab='Marks',selectedClass='S.1',selectedStudent='S001',search='',attendanceDate=today(),roleSelected='Admin';
 try{data=JSON.parse(localStorage.getItem('pinnacore_school_demo_v3')||'{}')}catch(e){}
 Object.keys(seed).forEach(k=>{if(!Array.isArray(data[k]))data[k]=JSON.parse(JSON.stringify(seed[k]))});
