@@ -5,3 +5,18 @@ body{background:var(--bg);font-family:Inter,"Segoe UI",Arial,sans-serif;color:#2
 @media(max-width:1000px){.sidebar{width:215px}.main{margin-left:215px}.dashgrid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.role-layout{grid-template-columns:1fr 2fr}.role-layout .panel:last-child{grid-column:1/-1}}
 @media(max-width:700px){.sidebar{transform:translateX(-100%);z-index:50;position:fixed}.sidebar.open{transform:translateX(0)}.sidebar.collapsed{transform:translateX(-100%)}.main{margin-left:0}.content{padding:14px}.pagehead{align-items:flex-start;flex-direction:column}.dashgrid,.fee-tables,.reportcards,.role-layout{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.greeting{align-items:flex-start;gap:10px;flex-direction:column}.datebox{text-align:left}.exam-student{flex-wrap:wrap}.formgrid{grid-template-columns:1fr}.tablewrap{max-width:100%}}
 @media print{.sidebar,.topbar,.pagehead .actions,.toolbar,.tabs,.btn,.action{display:none!important}.main{margin:0}.content{padding:0}.panel,.tablewrap{border:0}}
+
+/* Attendance module navigation dropdown and professional register */
+.nav-parent{width:100%;display:flex!important;align-items:center;gap:10px}
+.nav-parent-label{flex:1;text-align:left}
+.nav-chevron{font-size:12px;opacity:.8}
+.nav-submenu{display:grid;gap:3px;margin:0 5px 7px 24px;padding-left:10px;border-left:1px solid #476486}
+.nav .nav-subitem{width:100%;margin:0;padding:8px 9px 8px 12px;font-size:11px;font-weight:500;color:#c5d7ec;background:transparent;border-radius:5px}
+.nav .nav-subitem:hover,.nav .nav-subitem.active{background:#174a80;color:#fff}
+.attendance-summary{display:flex;gap:16px;flex-wrap:wrap;background:#f0f6fd;border:1px solid #dbe8f6;padding:11px 13px;border-radius:7px;margin:10px 0;color:#496583;font-size:11px}
+.attendance-summary b{color:#173d69}
+.attendance-table td{text-align:center}
+.attendance-table td:nth-child(2),.attendance-table td:nth-child(3){text-align:left}
+.attendance-table input[type=radio]{accent-color:#0875df;width:15px;height:15px}
+.attendance-table .field{min-width:130px;width:100%}
+@media(max-width:700px){.nav-submenu{margin-left:18px}.attendance-summary{gap:9px}.attendance-table{min-width:850px}}
