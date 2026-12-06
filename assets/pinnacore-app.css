@@ -28,3 +28,10 @@ body{background:var(--bg);font-family:Inter,"Segoe UI",Arial,sans-serif;color:#2
 .sidebar .nav-submenu{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;gap:3px!important;margin:0 8px 7px 24px!important;padding:2px 0 2px 9px!important;border-left:2px solid #476486!important}
 .sidebar .nav .nav-subitem{display:flex!important;flex:0 0 auto!important;min-height:34px!important;width:100%!important;margin:0!important;visibility:visible!important;opacity:1!important}
 .sidebar .nav-chevron{margin-left:auto!important;font-size:12px!important}
+
+/* Sidebar navigation must be visible even before the app script initialises. */
+#sidebar{display:flex;flex-direction:column}
+#sidebar #nav{display:flex;flex-direction:column;align-items:stretch;gap:4px;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden}
+#sidebar #nav>button{display:flex!important;align-items:center;flex:0 0 auto;min-height:38px;width:100%;visibility:visible;opacity:1}
+#sidebar #nav .nav-submenu{display:flex;flex-direction:column;flex:0 0 auto;gap:3px;margin:0 5px 7px 20px;padding-left:9px;border-left:1px solid #476486}
+#sidebar #nav .nav-subitem{display:flex;flex:0 0 auto;min-height:34px;width:100%}
