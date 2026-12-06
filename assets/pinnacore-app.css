@@ -20,3 +20,11 @@ body{background:var(--bg);font-family:Inter,"Segoe UI",Arial,sans-serif;color:#2
 .attendance-table input[type=radio]{accent-color:#0875df;width:15px;height:15px}
 .attendance-table .field{min-width:130px;width:100%}
 @media(max-width:700px){.nav-submenu{margin-left:18px}.attendance-summary{gap:9px}.attendance-table{min-width:850px}}
+
+/* Ensure the complete module navigation remains visible and scrollable. */
+.sidebar{display:flex!important;flex-direction:column!important;overflow:hidden!important}
+.sidebar .nav{display:flex!important;flex:1 1 auto!important;min-height:0!important;flex-direction:column!important;align-items:stretch!important;gap:4px!important;overflow-y:auto!important;overflow-x:hidden!important;align-content:flex-start!important}
+.sidebar .nav>button{display:flex!important;flex:0 0 auto!important;min-height:38px!important;width:calc(100% - 20px)!important;margin:2px 10px!important;visibility:visible!important;opacity:1!important}
+.sidebar .nav-submenu{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;gap:3px!important;margin:0 8px 7px 24px!important;padding:2px 0 2px 9px!important;border-left:2px solid #476486!important}
+.sidebar .nav .nav-subitem{display:flex!important;flex:0 0 auto!important;min-height:34px!important;width:100%!important;margin:0!important;visibility:visible!important;opacity:1!important}
+.sidebar .nav-chevron{margin-left:auto!important;font-size:12px!important}
