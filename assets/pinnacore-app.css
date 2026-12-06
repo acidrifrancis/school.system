@@ -41,3 +41,6 @@ body{background:var(--bg);font-family:Inter,"Segoe UI",Arial,sans-serif;color:#2
 .nav .student-submenu.open{display:grid}
 .nav button.nav-parent.expanded .nav-chevron{transform:rotate(90deg)}
 .nav .student-submenu .nav-subitem{display:block;text-align:left}
+
+/* Dedicated student portal view: hide administrator navigation while a student is signed in. */
+body.portal-mode #sidebar{display:none!important}body.portal-mode .main{margin-left:0!important;width:100%!important}body.portal-mode .content{max-width:1200px;margin:0 auto;padding:24px}body.portal-mode .portal-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}body.portal-mode .portal-login{max-width:460px;display:grid;gap:12px}body.portal-mode .portal-login .formgroup{display:grid;gap:6px}body.portal-mode .portal-login input{width:100%;padding:11px;border:1px solid var(--line);border-radius:5px}
