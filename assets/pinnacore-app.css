@@ -35,3 +35,9 @@ body{background:var(--bg);font-family:Inter,"Segoe UI",Arial,sans-serif;color:#2
 #sidebar #nav>button{display:flex!important;align-items:center;flex:0 0 auto;min-height:38px;width:100%;visibility:visible;opacity:1}
 #sidebar #nav .nav-submenu{display:flex;flex-direction:column;flex:0 0 auto;gap:3px;margin:0 5px 7px 20px;padding-left:9px;border-left:1px solid #476486}
 #sidebar #nav .nav-subitem{display:flex;flex:0 0 auto;min-height:34px;width:100%}
+
+/* Students dropdown click state */
+.nav .student-submenu{display:none}
+.nav .student-submenu.open{display:grid}
+.nav button.nav-parent.expanded .nav-chevron{transform:rotate(90deg)}
+.nav .student-submenu .nav-subitem{display:block;text-align:left}
