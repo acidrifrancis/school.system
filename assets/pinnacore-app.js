@@ -15,6 +15,8 @@ const seed={
  expenses:[{date:today(),category:'Utilities',description:'Electricity',payee:'Power company',amount:85000,status:'Paid'}],
  roles:['Admin','Teacher','Librarian','Deputy','DOS','Head Teacher','Bursar'].map(name=>({name,users:name==='Admin'?'Abdinasir Haji':'',status:'Active'})),
  library:[{title:'New Mathematics',author:'School Press',isbn:'978000001',copies:12,available:10,category:'Textbook'}],
+ libraryCopies:[{copyNo:'LIB-0001',title:'New Mathematics',isbn:'978000001',shelf:'A1',condition:'Good',status:'Available'},{copyNo:'LIB-0002',title:'New Mathematics',isbn:'978000001',shelf:'A1',condition:'Good',status:'Available'}],
+ libraryLoans:[],libraryReservations:[],libraryFines:[],librarySuppliers:[],librarySettings:[{loanDays:14,maxBooks:3,finePerDay:500}],
  inventory:[{item:'Student desks',category:'Furniture',quantity:120,location:'Main store',condition:'Good'}],
  communications:[{title:'Opening of Term',audience:'All parents',date:today(),channel:'Notice board',status:'Published',message:'Welcome back.'}],
  settings:[{schoolName:'PINNACORE Secondary School',currency:'UGX',academicYear:'2026',term:'Term 1',address:'Uganda'}],
